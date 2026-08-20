@@ -1,0 +1,29 @@
+# Virtual Environments & Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Java / Maven build output
+hunter-backend/target/
+*.class
+
+# Node / Frontend dependencies
+node_modules/
+dist/
+.angular/
+
+# IDE & Editor files
+.idea/
+.vscode/
+.cursor/
+*.suo
+*.user
+
+# OS Files
+desktop.ini
+Thumbs.db
+.DS_Store
+
+# Logs
+*.log

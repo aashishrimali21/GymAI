@@ -1,0 +1,61 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gym-ai-system
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/gym_ai_system?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    show-sql: ${JPA_SHOW_SQL:true}
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
+
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      "[mail.smtp.auth]": true
+      "[mail.smtp.starttls.enable]": true
+
+# Custom Application Properties
+app:
+  jwt:
+    # DEV-ONLY fallback secret so the app boots without extra setup for the academic demo.
+    # In any shared/deployed environment, set the JWT_SECRET env var instead and never
+    # commit the real value. Generate one with:
+    #   python3 -c "import secrets,base64; print(base64.b64encode(secrets.token_bytes(64)).decode())"
+    secret: ${JWT_SECRET:cQhQXOXZe2BJwkRqhIAsu2fvE47yrohV9OyPckl/xobfrvgkjfuBzpg3VBow+61uj1Vkd9oN1CeOmqG8ouE3Mg==}
+    access-token-expiration-ms: ${JWT_ACCESS_TOKEN_EXPIRATION:3600000}
+    refresh-token-expiration-ms: ${JWT_REFRESH_TOKEN_EXPIRATION:604800000}
+  frontend:
+    base-url: ${FRONTEND_BASE_URL:http://localhost:4200}
+  cors:
+    # Comma-separated list of allowed origins. Covers Angular dev server (4200),
+    # VS Code Live Server (5500), and Vite (5173) so the plain HTML/JS frontend
+    # works out of the box too.
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://127.0.0.1:5500,http://localhost:5500,http://localhost:5173}
+  mail:
+    from: ${MAIL_FROM:no-reply@gymai.com}
+    # When false (default for local dev), registration succeeds immediately without
+    # sending any email and without needing real SMTP credentials.
+    verification-enabled: ${MAIL_VERIFICATION_ENABLED:false}
+  ai-service:
+    base-url: ${AI_SERVICE_BASE_URL:http://localhost:5000}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
