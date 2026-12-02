@@ -21,4 +21,5 @@ public class AiServiceRequestPayload {
     private String activity_level;
     private String fitness_goal;
     private String algorithm;
+    private String dietary_preference;
 }

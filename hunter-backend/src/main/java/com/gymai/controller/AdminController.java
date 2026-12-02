@@ -47,14 +47,14 @@ public class AdminController {
 
     @Operation(summary = "Get a single member's details")
     @GetMapping("/members/{userId}")
-    public ResponseEntity<MemberSummaryResponse> getMemberById(@PathVariable Long userId) {
+    public ResponseEntity<MemberSummaryResponse> getMemberById(@PathVariable("userId") Long userId) {
         return ResponseEntity.ok(adminService.getMemberById(userId));
     }
 
     @Operation(summary = "Activate or deactivate a member account")
     @PatchMapping("/members/{userId}/status")
     public ResponseEntity<ApiResponse> updateMemberStatus(
-            @PathVariable Long userId,
+            @PathVariable("userId") Long userId,
             @Valid @RequestBody UserStatusUpdateRequest request) {
         return ResponseEntity.ok(adminService.updateMemberStatus(userId, request.getIsActive()));
     }
@@ -62,12 +62,33 @@ public class AdminController {
     @Operation(summary = "Assign a trainer to a member")
     @PostMapping("/members/{memberId}/assign-trainer")
     public ResponseEntity<ApiResponse> assignTrainer(
-            @PathVariable Long memberId,
+            @PathVariable("memberId") Long memberId,
             @Valid @RequestBody AssignTrainerRequest request) {
         return ResponseEntity.ok(adminService.assignTrainerToMember(memberId, request.getTrainerId()));
     }
 
+    @Operation(summary = "Assign an AI recommendation model architecture to a member")
+    @PostMapping("/members/{memberId}/assign-ai-model")
+    public ResponseEntity<ApiResponse> assignAiModel(
+            @PathVariable("memberId") Long memberId,
+            @Valid @RequestBody AssignAiModelRequest request) {
+        return ResponseEntity.ok(adminService.assignAiModelToMember(memberId, request.getAlgorithm()));
+    }
+
+    @Operation(summary = "Get list of available recommendation AI model architectures")
+    @GetMapping("/ai/models")
+    public ResponseEntity<java.util.List<java.util.Map<String, Object>>> getAvailableAiModels() {
+        return ResponseEntity.ok(adminService.getAvailableAiModels());
+    }
+
     // ---------- Trainers ----------
+
+    @Operation(summary = "Create a new Trainer account")
+    @PostMapping("/trainers")
+    public ResponseEntity<TrainerSummaryResponse> createTrainer(
+            @Valid @RequestBody CreateTrainerRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(adminService.createTrainer(request));
+    }
 
     @Operation(summary = "List all trainers (paginated)")
     @GetMapping("/trainers")
@@ -81,7 +102,7 @@ public class AdminController {
     @Operation(summary = "Activate or deactivate a trainer account")
     @PatchMapping("/trainers/{userId}/status")
     public ResponseEntity<ApiResponse> updateTrainerStatus(
-            @PathVariable Long userId,
+            @PathVariable("userId") Long userId,
             @Valid @RequestBody UserStatusUpdateRequest request) {
         return ResponseEntity.ok(adminService.updateTrainerStatus(userId, request.getIsActive()));
     }
@@ -104,14 +125,20 @@ public class AdminController {
     @Operation(summary = "Update an existing membership plan")
     @PutMapping("/membership-plans/{planId}")
     public ResponseEntity<MembershipPlanResponse> updatePlan(
-            @PathVariable Long planId,
+            @PathVariable("planId") Long planId,
             @Valid @RequestBody MembershipPlanRequest request) {
         return ResponseEntity.ok(adminService.updateMembershipPlan(planId, request));
     }
 
     @Operation(summary = "Deactivate a membership plan (soft delete)")
     @DeleteMapping("/membership-plans/{planId}")
-    public ResponseEntity<ApiResponse> deactivatePlan(@PathVariable Long planId) {
+    public ResponseEntity<ApiResponse> deactivatePlan(@PathVariable("planId") Long planId) {
         return ResponseEntity.ok(adminService.deactivateMembershipPlan(planId));
+    }
+
+    @Operation(summary = "Get all members' surprise workout mission results across the platform")
+    @GetMapping("/challenges/results")
+    public ResponseEntity<java.util.List<WorkoutChallengeResponse>> getAllChallengeResults() {
+        return ResponseEntity.ok(adminService.getAllChallengeResults());
     }
 }

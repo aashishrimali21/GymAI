@@ -103,19 +103,85 @@ public class MemberController {
         return ResponseEntity.ok(memberService.getMyPayments());
     }
 
-    // ---------- AI Recommendations ----------
+    // ---------- AI Recommendations & Personalization ----------
 
-    @Operation(summary = "Generate an AI-based workout plan (Rule-Based / Decision Tree / Random Forest)")
+    @Operation(summary = "Generate an AI-based workout plan using assigned/configured ML model")
     @PostMapping("/ai/workout-plan")
     public ResponseEntity<WorkoutPlanResponse> generateAiWorkout(
-            @RequestBody AiRecommendationRequest request) {
+            @RequestBody(required = false) AiRecommendationRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(aiIntegrationService.generateAiWorkoutPlan(request));
     }
 
-    @Operation(summary = "Generate an AI-based diet plan (Rule-Based / Decision Tree / Random Forest)")
+    @Operation(summary = "Generate an AI-based diet plan using assigned/configured ML model")
     @PostMapping("/ai/diet-plan")
     public ResponseEntity<DietPlanResponse> generateAiDiet(
-            @RequestBody AiRecommendationRequest request) {
+            @RequestBody(required = false) AiRecommendationRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(aiIntegrationService.generateAiDietPlan(request));
+    }
+
+    @Operation(summary = "Update personal AI Assistant name")
+    @PatchMapping("/ai/assistant-name")
+    public ResponseEntity<ApiResponse> updateAiAssistantName(
+            @Valid @RequestBody UpdateAiAssistantNameRequest request) {
+        return ResponseEntity.ok(memberService.updateAiAssistantName(request.getName()));
+    }
+
+    @Operation(summary = "Query the Gemini-Style GymAI Fitness Search & AI Assistant")
+    @PostMapping("/ai/assistant")
+    public ResponseEntity<AiAssistantQueryResponse> queryAiAssistant(
+            @Valid @RequestBody AiAssistantQueryRequest request) {
+        return ResponseEntity.ok(aiIntegrationService.queryAiAssistant(request));
+    }
+
+    private final com.gymai.service.WorkoutChallengeService workoutChallengeService;
+
+    private Long currentMemberId() {
+        org.springframework.security.core.Authentication auth =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        com.gymai.security.CustomUserDetails principal =
+                (com.gymai.security.CustomUserDetails) auth.getPrincipal();
+        return principal.getUserId();
+    }
+
+    // ---------- AWAKEN Daily Workout Challenges ----------
+
+    @Operation(summary = "Get or create the logged-in member's daily AWAKEN workout challenge")
+    @GetMapping("/challenge/today")
+    public ResponseEntity<WorkoutChallengeResponse> getTodayChallenge() {
+        return ResponseEntity.ok(workoutChallengeService.getOrCreateTodayChallenge(currentMemberId()));
+    }
+
+    @Operation(summary = "Accept an active AWAKEN workout challenge")
+    @PostMapping("/challenge/{id}/accept")
+    public ResponseEntity<WorkoutChallengeResponse> acceptChallenge(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(workoutChallengeService.acceptChallenge(currentMemberId(), id));
+    }
+
+    @Operation(summary = "Update progress on an active AWAKEN workout challenge")
+    @PostMapping("/challenge/{id}/progress")
+    public ResponseEntity<WorkoutChallengeResponse> updateChallengeProgress(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody WorkoutChallengeProgressRequest request) {
+        return ResponseEntity.ok(workoutChallengeService.updateProgress(currentMemberId(), id, request));
+    }
+
+    @Operation(summary = "Submit actual repetitions or duration completed for an AWAKEN workout mission")
+    @PostMapping("/challenge/{id}/submit")
+    public ResponseEntity<WorkoutChallengeResponse> submitChallengeResult(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody WorkoutChallengeSubmitRequest request) {
+        return ResponseEntity.ok(workoutChallengeService.submitChallengeResult(currentMemberId(), id, request));
+    }
+
+    @Operation(summary = "Complete an active AWAKEN workout challenge and claim earned XP")
+    @PostMapping("/challenge/{id}/complete")
+    public ResponseEntity<WorkoutChallengeResponse> completeChallenge(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(workoutChallengeService.completeChallenge(currentMemberId(), id));
+    }
+
+    @Operation(summary = "Get recent AWAKEN workout challenge history")
+    @GetMapping("/challenge/history")
+    public ResponseEntity<List<WorkoutChallengeResponse>> getChallengeHistory() {
+        return ResponseEntity.ok(workoutChallengeService.getChallengeHistory(currentMemberId()));
     }
 }

@@ -21,4 +21,7 @@ public class MemberProfileResponse {
     private String fitnessGoal;
     private String medicalConditions;
     private String assignedTrainerName;
+    private String dietaryPreference;
+    private String aiAssistantName;
+    private String assignedAiModel;
 }

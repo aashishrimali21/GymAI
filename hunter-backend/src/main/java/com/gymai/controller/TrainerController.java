@@ -31,10 +31,44 @@ public class TrainerController {
         return ResponseEntity.ok(trainerService.setupProfile(request));
     }
 
+    @Operation(summary = "Get trainer dashboard summary statistics")
+    @GetMapping("/stats")
+    public ResponseEntity<TrainerDashboardStatsResponse> getTrainerStats() {
+        return ResponseEntity.ok(trainerService.getTrainerStats());
+    }
+
     @Operation(summary = "List members assigned to the logged-in trainer")
     @GetMapping("/members")
     public ResponseEntity<List<MemberSummaryResponse>> getAssignedMembers() {
         return ResponseEntity.ok(trainerService.getAssignedMembers());
+    }
+
+    @Operation(summary = "Get today's real-time activity, progress, attendance, and challenge for an assigned member")
+    @GetMapping("/members/{memberId}/today-activity")
+    public ResponseEntity<MemberTodayActivityResponse> getMemberTodayActivity(@PathVariable("memberId") Long memberId) {
+        return ResponseEntity.ok(trainerService.getMemberTodayActivity(memberId));
+    }
+
+    @Operation(summary = "Save or update private coaching notes for an assigned member")
+    @PutMapping("/members/{memberId}/notes")
+    public ResponseEntity<ApiResponse> updateTrainerNotes(
+            @PathVariable("memberId") Long memberId,
+            @RequestBody TrainerNotesRequest request) {
+        return ResponseEntity.ok(trainerService.updateTrainerNotes(memberId, request.getNotes()));
+    }
+
+    @Operation(summary = "Get private coaching notes for an assigned member")
+    @GetMapping("/members/{memberId}/notes")
+    public ResponseEntity<ApiResponse> getTrainerNotes(@PathVariable("memberId") Long memberId) {
+        return ResponseEntity.ok(ApiResponse.builder().success(true).message(trainerService.getTrainerNotes(memberId)).build());
+    }
+
+    @Operation(summary = "Assign an AI recommendation model architecture to an assigned member")
+    @PostMapping("/members/{memberId}/assign-ai-model")
+    public ResponseEntity<ApiResponse> assignAiModel(
+            @PathVariable("memberId") Long memberId,
+            @Valid @RequestBody AssignAiModelRequest request) {
+        return ResponseEntity.ok(trainerService.assignAiModelToMember(memberId, request.getAlgorithm()));
     }
 
     @Operation(summary = "Create a workout plan for an assigned member")
@@ -46,7 +80,7 @@ public class TrainerController {
 
     @Operation(summary = "Get workout plan history for a member")
     @GetMapping("/workout-plans/member/{memberId}")
-    public ResponseEntity<List<WorkoutPlanResponse>> getWorkoutPlans(@PathVariable Long memberId) {
+    public ResponseEntity<List<WorkoutPlanResponse>> getWorkoutPlans(@PathVariable("memberId") Long memberId) {
         return ResponseEntity.ok(trainerService.getWorkoutPlansForMember(memberId));
     }
 
@@ -59,13 +93,13 @@ public class TrainerController {
 
     @Operation(summary = "Get diet plan history for a member")
     @GetMapping("/diet-plans/member/{memberId}")
-    public ResponseEntity<List<DietPlanResponse>> getDietPlans(@PathVariable Long memberId) {
+    public ResponseEntity<List<DietPlanResponse>> getDietPlans(@PathVariable("memberId") Long memberId) {
         return ResponseEntity.ok(trainerService.getDietPlansForMember(memberId));
     }
 
     @Operation(summary = "View a member's progress log history")
     @GetMapping("/members/{memberId}/progress")
-    public ResponseEntity<List<ProgressLogResponse>> getMemberProgress(@PathVariable Long memberId) {
+    public ResponseEntity<List<ProgressLogResponse>> getMemberProgress(@PathVariable("memberId") Long memberId) {
         return ResponseEntity.ok(trainerService.getMemberProgress(memberId));
     }
 
@@ -78,7 +112,13 @@ public class TrainerController {
 
     @Operation(summary = "Get attendance history for a member")
     @GetMapping("/attendance/member/{memberId}")
-    public ResponseEntity<List<AttendanceResponse>> getMemberAttendance(@PathVariable Long memberId) {
+    public ResponseEntity<List<AttendanceResponse>> getMemberAttendance(@PathVariable("memberId") Long memberId) {
         return ResponseEntity.ok(trainerService.getMemberAttendance(memberId));
+    }
+
+    @Operation(summary = "Get surprise workout mission results for all members assigned to this trainer")
+    @GetMapping("/challenges/results")
+    public ResponseEntity<List<WorkoutChallengeResponse>> getAssignedMembersChallengeResults() {
+        return ResponseEntity.ok(trainerService.getAssignedMembersChallengeResults());
     }
 }

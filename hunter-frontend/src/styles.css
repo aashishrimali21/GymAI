@@ -1,0 +1,322 @@
+/* ==========================================================================
+   AWAKEN GymAI — Global Design System & Token Framework
+   ========================================================================== */
+
+:root {
+  /* --- Color Palette: Obsidian Dark Base & Cyber Neon Accents --- */
+  --awaken-bg-root: #070a12;
+  --awaken-bg-surface: #0e1526;
+  --awaken-bg-elevated: #162036;
+  --awaken-bg-card: rgba(15, 23, 42, 0.88);
+  --awaken-bg-glass: rgba(15, 23, 42, 0.65);
+  
+  --awaken-border: rgba(255, 255, 255, 0.08);
+  --awaken-border-focus: #00f2fe;
+  --awaken-border-elevated: rgba(255, 255, 255, 0.14);
+
+  /* --- Brand Accents --- */
+  --awaken-cyan: #00f2fe;
+  --awaken-cyan-glow: rgba(0, 242, 254, 0.25);
+  --awaken-teal: #0d9488;
+  --awaken-blue: #38bdf8;
+  --awaken-purple: #8b5cf6;
+  --awaken-purple-glow: rgba(139, 92, 246, 0.25);
+  --awaken-emerald: #10b981;
+  --awaken-amber: #f59e0b;
+  --awaken-rose: #f43f5e;
+
+  /* --- Text & Hierarchy --- */
+  --awaken-text-main: #f8fafc;
+  --awaken-text-sub: #cbd5e1;
+  --awaken-text-muted: #94a3b8;
+  --awaken-text-dim: #64748b;
+
+  /* --- Gradients --- */
+  --awaken-grad-cyan: linear-gradient(135deg, #00f2fe 0%, #0284c7 100%);
+  --awaken-grad-purple: linear-gradient(135deg, #c084fc 0%, #7c3aed 100%);
+  --awaken-grad-emerald: linear-gradient(135deg, #34d399 0%, #059669 100%);
+  --awaken-grad-surface: linear-gradient(180deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0.8) 100%);
+
+  /* --- Typography Scale --- */
+  --awaken-font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --awaken-font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* --- Shadows & Elevation --- */
+  --awaken-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.25);
+  --awaken-shadow-md: 0 8px 16px -2px rgba(0, 0, 0, 0.35);
+  --awaken-shadow-lg: 0 16px 32px -4px rgba(0, 0, 0, 0.45);
+  --awaken-shadow-glow-cyan: 0 0 24px rgba(0, 242, 254, 0.2);
+
+  /* --- Spacing & Radii --- */
+  --awaken-radius-sm: 6px;
+  --awaken-radius-md: 10px;
+  --awaken-radius-lg: 16px;
+  --awaken-radius-full: 9999px;
+  --awaken-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --- Global Reset & Body --- */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--awaken-bg-root);
+  color: var(--awaken-text-main);
+  font-family: var(--awaken-font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--awaken-font-display);
+  font-weight: 700;
+  color: var(--awaken-text-main);
+  letter-spacing: -0.02em;
+  margin-top: 0;
+}
+
+a {
+  color: var(--awaken-cyan);
+  text-decoration: none;
+  transition: var(--awaken-transition);
+}
+a:hover {
+  color: #38bdf8;
+}
+
+/* --- Sleek Cyber Scrollbar --- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--awaken-bg-root);
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* --- Reusable UI Elements --- */
+
+/* Buttons */
+.awaken-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  font-family: var(--awaken-font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: var(--awaken-radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: var(--awaken-transition);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.awaken-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.awaken-btn-primary {
+  background: var(--awaken-grad-cyan);
+  color: #04101e;
+  box-shadow: 0 4px 14px var(--awaken-cyan-glow);
+}
+.awaken-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0, 242, 254, 0.4);
+}
+
+.awaken-btn-secondary {
+  background: var(--awaken-bg-elevated);
+  border-color: var(--awaken-border-elevated);
+  color: var(--awaken-text-main);
+}
+.awaken-btn-secondary:hover:not(:disabled) {
+  background: #27354f;
+  border-color: var(--awaken-cyan);
+}
+
+.awaken-btn-outline {
+  background: transparent;
+  border-color: rgba(0, 242, 254, 0.4);
+  color: var(--awaken-cyan);
+}
+.awaken-btn-outline:hover:not(:disabled) {
+  background: rgba(0, 242, 254, 0.1);
+}
+
+.awaken-btn-danger {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+}
+.awaken-btn-danger:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.25);
+}
+
+/* Cards & Glassmorphism Surfaces */
+.awaken-card {
+  background: var(--awaken-bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--awaken-border);
+  border-radius: var(--awaken-radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--awaken-shadow-md);
+  transition: var(--awaken-transition);
+}
+
+.awaken-card-interactive:hover {
+  border-color: var(--awaken-border-accent);
+  box-shadow: var(--awaken-shadow-glow-cyan);
+  transform: translateY(-2px);
+}
+
+/* Badges & Status Pills */
+.awaken-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: var(--awaken-radius-full);
+}
+
+.awaken-badge-cyan {
+  background: rgba(0, 242, 254, 0.15);
+  color: var(--awaken-cyan);
+  border: 1px solid rgba(0, 242, 254, 0.3);
+}
+
+.awaken-badge-purple {
+  background: rgba(139, 92, 246, 0.15);
+  color: var(--awaken-purple);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.awaken-badge-emerald {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--awaken-emerald);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.awaken-badge-rose {
+  background: rgba(244, 63, 94, 0.15);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.3);
+}
+
+/* Form Controls */
+.awaken-form-group {
+  margin-bottom: 1.25rem;
+}
+
+.awaken-label {
+  display: block;
+  font-family: var(--awaken-font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--awaken-text-sub);
+  margin-bottom: 0.4rem;
+}
+
+.awaken-input, .awaken-select, .awaken-textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--awaken-bg-surface);
+  border: 1px solid var(--awaken-border);
+  border-radius: var(--awaken-radius-md);
+  color: var(--awaken-text-main);
+  font-family: var(--awaken-font-body);
+  font-size: 0.95rem;
+  transition: var(--awaken-transition);
+}
+
+.awaken-input:focus, .awaken-select:focus, .awaken-textarea:focus {
+  outline: none;
+  border-color: var(--awaken-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 242, 254, 0.15);
+  background: #111a30;
+}
+
+/* Alert Notifications */
+.awaken-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.25rem;
+  border-radius: var(--awaken-radius-md);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.awaken-alert-success {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #6ee7b7;
+}
+
+.awaken-alert-error {
+  background: rgba(244, 63, 94, 0.12);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  color: #fda4af;
+}
+
+/* Spinners */
+.awaken-spinner {
+  width: 44px;
+  height: 44px;
+  border: 3px solid rgba(0, 242, 254, 0.15);
+  border-top-color: var(--awaken-cyan);
+  border-radius: 50%;
+  animation: awaken-spin 0.8s linear infinite;
+}
+
+@keyframes awaken-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Animations & Micro-Interactions */
+@keyframes awaken-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.awaken-animate-fade {
+  animation: awaken-fade-in 0.25s ease-out forwards;
+}
+
+/* Mobile & Touch Screen Optimizations */
+@media (max-width: 768px) {
+  html, body {
+    font-size: 14px;
+  }
+
+  .awaken-btn {
+    min-height: 44px;
+    padding: 0.65rem 1rem;
+  }
+
+  .awaken-card {
+    padding: 1.25rem;
+  }
+}

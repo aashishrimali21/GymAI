@@ -10,7 +10,12 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 @Entity
-@Table(name = "attendance")
+@Table(
+    name = "attendance",
+    uniqueConstraints = {
+        @UniqueConstraint(name = "uk_member_session_date", columnNames = {"member_id", "session_date"})
+    }
+)
 @Data
 @Builder
 @NoArgsConstructor
@@ -38,4 +43,8 @@ public class Attendance {
 
     @Column(name = "check_out")
     private LocalTime checkOut;
+
+    @Column(name = "status", length = 20)
+    @Builder.Default
+    private String status = "PRESENT";
 }

@@ -96,8 +96,8 @@ public class AuthService {
     // userRepository.save() call, and Spring Data JPA repository methods are each
     // individually transactional by default, so the write is already atomic.
     private User persistNewUser(RegisterRequest request) {
-        // Admin accounts should be provisioned separately, not via public registration
-        Role role = request.getRole() == Role.ADMIN ? Role.MEMBER : request.getRole();
+        // Public registration is strictly for MEMBER accounts (Trainers/Admins are provisioned by Admin)
+        Role role = Role.MEMBER;
 
         User user = User.builder()
                 .fullName(request.getFullName())
@@ -127,16 +127,22 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
+
+        if (!Boolean.TRUE.equals(user.getIsActive())) {
+            throw new com.gymai.exception.BadRequestException("Your account has been deactivated. Please contact the gym administrator.");
+        }
+
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
             );
+        } catch (org.springframework.security.authentication.DisabledException | org.springframework.security.authentication.LockedException ex) {
+            throw new com.gymai.exception.BadRequestException("Your account has been deactivated. Please contact the gym administrator.");
         } catch (Exception ex) {
             throw new InvalidCredentialsException("Invalid email or password");
         }
-
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
 
         CustomUserDetails userDetails = new CustomUserDetails(user);
         String jwt = jwtService.generateToken(userDetails);
@@ -174,7 +180,7 @@ public class AuthService {
     @Transactional
     public ApiResponse forgotPassword(ForgotPasswordRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new InvalidCredentialsException("No account found with this email"));
+                .orElseThrow(() -> new com.gymai.exception.BadRequestException("No account found with this email address"));
 
         authTokenRepository.deleteByUser_UserIdAndTokenType(user.getUserId(), TokenType.PASSWORD_RESET);
 

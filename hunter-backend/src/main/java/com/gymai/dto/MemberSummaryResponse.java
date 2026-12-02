@@ -20,4 +20,8 @@ public class MemberSummaryResponse {
     private String assignedTrainerName;  // nullable
     private String membershipStatus;     // nullable if never subscribed
     private String membershipPlanName;   // nullable
+    private String assignedAiModel;      // RULE_BASED, DECISION_TREE, RANDOM_FOREST
+    private String dietaryPreference;    // VEGETARIAN, NON_VEGETARIAN, etc.
+    private String trainerNotes;
+    private Boolean isPresentToday;
 }

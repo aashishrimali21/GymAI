@@ -19,4 +19,6 @@ public class AttendanceResponse {
     private LocalDate sessionDate;
     private LocalTime checkIn;
     private LocalTime checkOut;
+    private String status;
+    private Boolean isPresent;
 }

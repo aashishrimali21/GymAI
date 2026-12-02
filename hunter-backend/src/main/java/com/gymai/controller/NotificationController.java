@@ -40,7 +40,7 @@ public class NotificationController {
 
     @Operation(summary = "Mark a notification as read")
     @PatchMapping("/{notificationId}/read")
-    public ResponseEntity<NotificationResponse> markAsRead(@PathVariable Long notificationId) {
+    public ResponseEntity<NotificationResponse> markAsRead(@PathVariable("notificationId") Long notificationId) {
         return ResponseEntity.ok(notificationService.markAsRead(notificationId));
     }
 

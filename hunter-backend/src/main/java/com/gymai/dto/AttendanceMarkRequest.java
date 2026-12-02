@@ -17,4 +17,5 @@ public class AttendanceMarkRequest {
 
     private LocalTime checkIn;
     private LocalTime checkOut;
+    private String status; // PRESENT, ABSENT
 }

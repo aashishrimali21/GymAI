@@ -49,6 +49,23 @@ public class MemberProfile {
     @Column(name = "medical_conditions", columnDefinition = "TEXT")
     private String medicalConditions;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "dietary_preference", length = 30)
+    @Builder.Default
+    private DietaryPreference dietaryPreference = DietaryPreference.NON_VEGETARIAN;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "assigned_ai_model", length = 30)
+    @Builder.Default
+    private RecommendationAlgorithm assignedAiModel = RecommendationAlgorithm.RULE_BASED;
+
+    @Column(name = "ai_assistant_name", length = 50)
+    @Builder.Default
+    private String aiAssistantName = "Gym Buddy";
+
+    @Column(name = "trainer_notes", columnDefinition = "TEXT")
+    private String trainerNotes;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_trainer_id")
     private User assignedTrainer;

@@ -35,7 +35,7 @@ public class ChatController {
 
     @Operation(summary = "Get the full conversation with another user")
     @GetMapping("/conversation/{otherUserId}")
-    public ResponseEntity<List<ChatMessageResponse>> getConversation(@PathVariable Long otherUserId) {
+    public ResponseEntity<List<ChatMessageResponse>> getConversation(@PathVariable("otherUserId") Long otherUserId) {
         return ResponseEntity.ok(chatService.getConversation(otherUserId));
     }
 

@@ -16,9 +16,13 @@ public class MemberProfileSetupRequest {
     private String gender;              // MALE, FEMALE, OTHER
 
     @NotNull(message = "heightCm is required")
+    @jakarta.validation.constraints.DecimalMin(value = "100.0", message = "Height must be at least 100 cm")
+    @jakarta.validation.constraints.DecimalMax(value = "250.0", message = "Height must not exceed 250 cm")
     private BigDecimal heightCm;
 
     @NotNull(message = "weightKg is required")
+    @jakarta.validation.constraints.DecimalMin(value = "30.0", message = "Weight must be at least 30 kg")
+    @jakarta.validation.constraints.DecimalMax(value = "300.0", message = "Weight must not exceed 300 kg")
     private BigDecimal weightKg;
 
     @NotNull(message = "activityLevel is required")
@@ -28,4 +32,8 @@ public class MemberProfileSetupRequest {
     private String fitnessGoal;         // WEIGHT_LOSS, WEIGHT_GAIN, MUSCLE_GAIN, MAINTENANCE, ENDURANCE
 
     private String medicalConditions;
+
+    private String dietaryPreference;   // VEGETARIAN, NON_VEGETARIAN, VEGAN, EGGETARIAN
+
+    private String aiAssistantName;
 }

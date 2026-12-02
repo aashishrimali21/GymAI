@@ -2,11 +2,13 @@ package com.gymai.service;
 
 import com.gymai.dto.*;
 import com.gymai.entity.*;
+import com.gymai.exception.EmailAlreadyExistsException;
 import com.gymai.exception.ResourceNotFoundException;
 import com.gymai.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,8 @@ public class AdminService {
     private final TrainerProfileRepository trainerProfileRepository;
     private final MembershipRepository membershipRepository;
     private final MembershipPlanRepository membershipPlanRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final WorkoutChallengeService workoutChallengeService;
 
     // ---------- Dashboard ----------
 
@@ -113,6 +117,35 @@ public class AdminService {
     }
 
     @Transactional
+    public TrainerSummaryResponse createTrainer(CreateTrainerRequest request) {
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new EmailAlreadyExistsException("An account with email '" + request.getEmail() + "' already exists.");
+        }
+
+        User user = User.builder()
+                .fullName(request.getFullName())
+                .email(request.getEmail())
+                .passwordHash(passwordEncoder.encode(request.getPassword()))
+                .phone(request.getPhone())
+                .role(Role.TRAINER)
+                .isEmailVerified(true)
+                .isActive(true)
+                .build();
+
+        User savedUser = userRepository.save(user);
+
+        TrainerProfile profile = TrainerProfile.builder()
+                .user(savedUser)
+                .specialization(request.getSpecialization())
+                .experienceYears(request.getExperienceYears())
+                .bio(request.getBio())
+                .build();
+        trainerProfileRepository.save(profile);
+
+        return toTrainerSummary(savedUser);
+    }
+
+    @Transactional
     public ApiResponse updateTrainerStatus(Long userId, boolean isActive) {
         User user = getUserWithRole(userId, Role.TRAINER);
         user.setIsActive(isActive);
@@ -169,6 +202,49 @@ public class AdminService {
                 .build();
     }
 
+    // ---------- AI Model Management ----------
+
+    public java.util.List<java.util.Map<String, Object>> getAvailableAiModels() {
+        return java.util.List.of(
+                java.util.Map.of(
+                        "id", "RULE_BASED",
+                        "name", "Rule-Based Expert Engine",
+                        "description", "Deterministic clinical & biomechanical rules tailored for reliable, fast baseline fitness recommendations.",
+                        "type", "Expert System",
+                        "status", "ACTIVE"
+                ),
+                java.util.Map.of(
+                        "id", "DECISION_TREE",
+                        "name", "Decision Tree Classifier",
+                        "description", "Interpretable hierarchical decision trees trained on member BMI, goals, and training age.",
+                        "type", "Supervised ML",
+                        "status", "ACTIVE"
+                ),
+                java.util.Map.of(
+                        "id", "RANDOM_FOREST",
+                        "name", "Random Forest Ensemble",
+                        "description", "Multi-tree bagged ensemble model optimizing split volume, metabolic balance, and progressive overload.",
+                        "type", "Ensemble ML",
+                        "status", "ACTIVE"
+                )
+        );
+    }
+
+    @Transactional
+    public ApiResponse assignAiModelToMember(Long memberId, RecommendationAlgorithm algorithm) {
+        User member = getUserWithRole(memberId, Role.MEMBER);
+        MemberProfile profile = memberProfileRepository.findByUser_UserId(member.getUserId())
+                .orElse(MemberProfile.builder().user(member).build());
+
+        profile.setAssignedAiModel(algorithm);
+        memberProfileRepository.save(profile);
+
+        return ApiResponse.builder()
+                .success(true)
+                .message("AI Model '" + algorithm.name() + "' assigned to member '" + member.getFullName() + "' successfully")
+                .build();
+    }
+
     // ---------- Helpers ----------
 
     private User getUserWithRole(Long userId, Role expectedRole) {
@@ -197,6 +273,10 @@ public class AdminService {
                         ? profile.getFitnessGoal().name() : null)
                 .assignedTrainerName(profile != null && profile.getAssignedTrainer() != null
                         ? profile.getAssignedTrainer().getFullName() : null)
+                .assignedAiModel(profile != null && profile.getAssignedAiModel() != null
+                        ? profile.getAssignedAiModel().name() : RecommendationAlgorithm.RULE_BASED.name())
+                .dietaryPreference(profile != null && profile.getDietaryPreference() != null
+                        ? profile.getDietaryPreference().name() : DietaryPreference.NON_VEGETARIAN.name())
                 .membershipStatus(latestMembership != null ? latestMembership.getStatus().name() : null)
                 .membershipPlanName(latestMembership != null ? latestMembership.getPlan().getPlanName() : null)
                 .build();
@@ -227,5 +307,9 @@ public class AdminService {
                 .description(plan.getDescription())
                 .isActive(plan.getIsActive())
                 .build();
+    }
+
+    public List<WorkoutChallengeResponse> getAllChallengeResults() {
+        return workoutChallengeService.getAdminAllChallengeResults();
     }
 }

@@ -1,0 +1,151 @@
+<div class="awaken-app-shell">
+  <!-- AWAKEN Top Glassmorphism Navigation Bar -->
+  <header class="awaken-navbar">
+    <div class="navbar-container">
+      
+      <!-- Brand Logo -->
+      <a routerLink="/" class="brand-logo">
+        <span class="brand-bolt">⚡</span>
+        <span class="brand-name">AWAKEN <span class="brand-sub">GYMAI</span></span>
+      </a>
+
+      <!-- Center Dynamic Role Links -->
+      <nav class="nav-links">
+        @if (isAuthenticated()) {
+          @if (currentUser()?.role === 'MEMBER') {
+            <a routerLink="/member/dashboard" routerLinkActive="active-link" class="nav-item">Dashboard</a>
+            <a routerLink="/member/profile" routerLinkActive="active-link" class="nav-item">Health Profile</a>
+          }
+          @if (currentUser()?.role === 'TRAINER') {
+            <a routerLink="/trainer/dashboard" routerLinkActive="active-link" class="nav-item">Trainer Portal</a>
+          }
+          @if (currentUser()?.role === 'ADMIN') {
+            <a routerLink="/admin/dashboard" routerLinkActive="active-link" class="nav-item">Admin Center</a>
+          }
+        } @else {
+          <a routerLink="/auth/login" routerLinkActive="active-link" class="nav-item">Sign In</a>
+          <a routerLink="/auth/register" routerLinkActive="active-link" class="nav-item">Join AWAKEN</a>
+        }
+      </nav>
+
+      <!-- Right User / Auth Controls -->
+      <div class="nav-actions">
+        @if (isAuthenticated()) {
+          <div class="user-pill">
+            <div class="user-avatar" [attr.data-role]="currentUser()?.role">{{ userInitials }}</div>
+            <div class="user-info">
+              <span class="user-name">{{ currentUser()?.fullName }}</span>
+              <span class="user-role-badge" [attr.data-role]="currentUser()?.role">{{ currentUser()?.role }}</span>
+            </div>
+            <button class="btn-logout" (click)="logout()" title="Sign Out of AWAKEN">
+              <span class="logout-icon">⎋</span>
+              <span class="logout-text">Exit</span>
+            </button>
+          </div>
+        } @else {
+          <div class="guest-cta-group">
+            <a routerLink="/auth/login" class="awaken-btn awaken-btn-secondary">Sign In</a>
+            <a routerLink="/auth/register" class="awaken-btn awaken-btn-primary">Get Started →</a>
+          </div>
+        }
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Routed Application View -->
+  <main class="awaken-main-layout">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- AWAKEN Modern Footer -->
+  <footer class="awaken-footer">
+    <div class="footer-container">
+      
+      <!-- 1. Connect With Us Header -->
+      <h3 class="footer-connect-title">CONNECT WITH US</h3>
+      
+      <!-- 2. Social Media Row (Icons + Names in horizontal row) -->
+      <div class="footer-socials-row">
+        <!-- Instagram -->
+        <a href="https://www.instagram.com/aceaashish21/" target="_blank" rel="noopener noreferrer" class="social-card" aria-label="Instagram" title="Follow @aceaashish21 on Instagram">
+          <div class="social-icon-wrapper">
+            <svg class="social-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </div>
+          <span class="social-label">Instagram</span>
+        </a>
+
+        <!-- LinkedIn -->
+        <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="social-card" aria-label="LinkedIn" title="Connect on LinkedIn">
+          <div class="social-icon-wrapper">
+            <svg class="social-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+              <rect x="2" y="9" width="4" height="12"></rect>
+              <circle cx="4" cy="4" r="2"></circle>
+            </svg>
+          </div>
+          <span class="social-label">LinkedIn</span>
+        </a>
+
+        <!-- YouTube -->
+        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-card" aria-label="YouTube" title="Watch on YouTube">
+          <div class="social-icon-wrapper">
+            <svg class="social-svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+          </div>
+          <span class="social-label">YouTube</span>
+        </a>
+
+        <!-- X -->
+        <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="social-card" aria-label="X" title="Follow on X">
+          <div class="social-icon-wrapper">
+            <svg class="social-svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+          </div>
+          <span class="social-label">X</span>
+        </a>
+
+        <!-- Snapchat -->
+        <a href="https://www.snapchat.com/add/yoursaashish21" target="_blank" rel="noopener noreferrer" class="social-card" aria-label="Snapchat" title="Add @yoursaashish21 on Snapchat">
+          <div class="social-icon-wrapper">
+            <svg class="social-svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.001 2c-3.5 0-5.7 2.38-5.7 5.25 0 .7.12 1.43.34 2.08-.43.15-.98.42-1.32.72-.41.36-.53.79-.34 1.15.22.42.8.62 1.34.45.02.45.1 1.25.5 2.15.53 1.2 1.4 1.93 2.5 2.13-.33.35-.9.68-1.78.89-.5.12-.76.32-.82.63-.07.38.25.75.9.96.88.29 2.05.28 3.12-.34.48-.28.94-.39 1.46-.39.52 0 .98.11 1.46.39 1.07.62 2.24.63 3.12.34.65-.21.97-.58.9-.96-.06-.31-.32-.51-.82-.63-.88-.21-1.45-.54-1.78-.89 1.1-.2 1.97-.93 2.5-2.13.4-.9.48-1.7.5-2.15.54.17 1.12-.03 1.34-.45.19-.36.07-.79-.34-1.15-.34-.3-.89-.57-1.32-.72.22-.65.34-1.38.34-2.08 0-2.87-2.2-5.25-5.7-5.25z"/>
+            </svg>
+          </div>
+          <span class="social-label">Snapchat</span>
+        </a>
+      </div>
+
+      <!-- 3. Support Email Section -->
+      <div class="footer-email-section">
+        <a href="mailto:support@awakengymai.com" class="footer-email-link" title="Contact AWAKEN GymAI Support">
+          <span class="email-icon">✉</span>
+          <span class="email-address">support&#64;awakengymai.com</span>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- 4. Bottom Copyright & Legal Row -->
+    <div class="footer-bottom">
+      <div class="footer-bottom-content">
+        <span class="footer-copyright">© 2026 AWAKEN GymAI. All rights reserved.</span>
+        <div class="footer-policy-links">
+          <a routerLink="/privacy-policy" class="footer-legal-link">Privacy Policy</a>
+          <span class="footer-separator">•</span>
+          <a routerLink="/terms" class="footer-legal-link">Terms & Conditions</a>
+          <span class="footer-separator">•</span>
+          <a routerLink="/cookie-policy" class="footer-legal-link">Cookie Policy</a>
+          <span class="footer-separator">•</span>
+          <a routerLink="/refund-policy" class="footer-legal-link">Refund Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>

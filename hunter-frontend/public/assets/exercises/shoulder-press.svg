@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg-grad-press" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent-press" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <filter id="glow-press" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  
+  <!-- Background Card -->
+  <rect width="600" height="400" rx="16" fill="url(#bg-grad-press)" stroke="#334155" stroke-width="2"/>
+  
+  <!-- Title & Badge -->
+  <text x="30" y="42" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700">Overhead Shoulder Press Form</text>
+  <rect x="440" y="24" width="130" height="26" rx="13" fill="#38bdf8" fill-opacity="0.15" stroke="#38bdf8" stroke-width="1"/>
+  <text x="505" y="41" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">SHOULDERS</text>
+
+  <!-- Ground Line -->
+  <line x1="40" y1="360" x2="560" y2="360" stroke="#475569" stroke-width="3" stroke-dasharray="6,6"/>
+
+  <!-- Left: 90° Starting Rack | Right: Overhead Lockout -->
+
+  <!-- LEFT: RACK POSITION -->
+  <g transform="translate(140, 0)">
+    <circle cx="0" cy="115" r="18" fill="#38bdf8"/>
+    <line x1="0" y1="133" x2="0" y2="245" stroke="#f1f5f9" stroke-width="10" stroke-linecap="round"/>
+    <line x1="0" y1="245" x2="-20" y2="355" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
+    <line x1="0" y1="245" x2="20" y2="355" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
+    
+    <!-- Upper Arm (Horizontal / 80 deg) -->
+    <line x1="0" y1="150" x2="-35" y2="175" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+    <line x1="0" y1="150" x2="35" y2="175" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+    <!-- Forearms (Vertical) -->
+    <line x1="-35" y1="175" x2="-35" y2="125" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>
+    <line x1="35" y1="175" x2="35" y2="125" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>
+    <!-- Dumbbells -->
+    <rect x="-43" y="115" width="16" height="8" rx="2" fill="#f59e0b"/>
+    <rect x="27" y="115" width="16" height="8" rx="2" fill="#f59e0b"/>
+
+    <text x="0" y="380" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">1. Shoulder Level</text>
+  </g>
+
+  <!-- Motion Arrow -->
+  <path d="M 270 200 L 320 200 M 310 190 L 320 200 L 310 210" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- RIGHT: OVERHEAD LOCKOUT -->
+  <g transform="translate(420, 0)">
+    <circle cx="0" cy="115" r="18" fill="#38bdf8"/>
+    <line x1="0" y1="133" x2="0" y2="245" stroke="#f1f5f9" stroke-width="10" stroke-linecap="round"/>
+    <line x1="0" y1="245" x2="-20" y2="355" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
+    <line x1="0" y1="245" x2="20" y2="355" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
+    
+    <!-- Full Extension Arms Overhead -->
+    <line x1="0" y1="150" x2="-18" y2="60" stroke="#818cf8" stroke-width="8" stroke-linecap="round" filter="url(#glow-press)"/>
+    <line x1="0" y1="150" x2="18" y2="60" stroke="#818cf8" stroke-width="8" stroke-linecap="round" filter="url(#glow-press)"/>
+    
+    <!-- Dumbbells Over Head -->
+    <rect x="-26" y="52" width="16" height="8" rx="2" fill="#f59e0b"/>
+    <rect x="10" y="52" width="16" height="8" rx="2" fill="#f59e0b"/>
+
+    <!-- Core Neutral callout -->
+    <circle cx="0" cy="190" r="5" fill="#10b981"/>
+    <line x1="0" y1="190" x2="45" y2="190" stroke="#10b981" stroke-width="1.5"/>
+    <rect x="45" y="178" width="105" height="24" rx="5" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+    <text x="97" y="194" fill="#10b981" font-family="system-ui, sans-serif" font-size="10" font-weight="600" text-anchor="middle">No Lower Back Arch</text>
+
+    <text x="0" y="380" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="12" font-weight="600" text-anchor="middle">2. Overhead Lockout</text>
+  </g>
+
+  <!-- Bottom Accent Line -->
+  <rect x="30" y="388" width="540" height="2" fill="url(#accent-press)"/>
+</svg>

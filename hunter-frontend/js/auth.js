@@ -16,6 +16,7 @@ document.getElementById('registerForm')?.addEventListener('submit', async (e) =>
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
+        
         const data = await response.json();
 
         if (response.ok && data.success) {

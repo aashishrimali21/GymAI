@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070a12"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <filter id="glow2" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="450" rx="16" fill="url(#bgGrad2)" stroke="rgba(16, 185, 129, 0.25)" stroke-width="2"/>
+
+  <!-- Title Badge -->
+  <rect x="40" y="30" width="220" height="34" rx="8" fill="rgba(16, 185, 129, 0.1)" stroke="#10b981" stroke-width="1"/>
+  <text x="150" y="52" fill="#10b981" font-family="'Outfit', sans-serif" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="1">SQUAT BIOMECHANICS</text>
+
+  <!-- Floor line -->
+  <line x1="40" y1="380" x2="760" y2="380" stroke="#334155" stroke-width="3" stroke-dasharray="6,6"/>
+  <text x="740" y="370" fill="#64748b" font-family="'Outfit', sans-serif" font-size="12" text-anchor="end">FLOOR LEVEL</text>
+
+  <!-- 1. Standing Position -->
+  <g transform="translate(100, 40)">
+    <!-- Head -->
+    <circle cx="100" cy="110" r="18" fill="#34d399" filter="url(#glow2)"/>
+    <!-- Torso -->
+    <line x1="100" y1="128" x2="100" y2="230" stroke="#f8fafc" stroke-width="10" stroke-linecap="round"/>
+    <!-- Upper Leg -->
+    <line x1="100" y1="230" x2="100" y2="300" stroke="#f8fafc" stroke-width="9" stroke-linecap="round"/>
+    <!-- Lower Leg -->
+    <line x1="100" y1="300" x2="100" y2="380" stroke="#f8fafc" stroke-width="9" stroke-linecap="round"/>
+    <!-- Foot -->
+    <line x1="85" y1="380" x2="120" y2="380" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Barbell on Traps -->
+    <line x1="50" y1="135" x2="150" y2="135" stroke="#00f2fe" stroke-width="6" stroke-linecap="round" filter="url(#glow2)"/>
+
+    <!-- Cue Label -->
+    <rect x="25" y="65" width="150" height="26" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+    <text x="100" y="82" fill="#38bdf8" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="600" text-anchor="middle">1. Upright Brace</text>
+  </g>
+
+  <!-- 2. Parallel / Deep Squat -->
+  <g transform="translate(450, 40)">
+    <!-- Depth Horizontal Line -->
+    <line x1="-30" y1="290" x2="220" y2="290" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,4"/>
+    <text x="210" y="280" fill="#f59e0b" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" text-anchor="end">Parallel Hip Crease</text>
+
+    <!-- Head -->
+    <circle cx="80" cy="180" r="18" fill="#34d399" filter="url(#glow2)"/>
+    <!-- Torso (slight natural forward lean) -->
+    <line x1="80" y1="198" x2="40" y2="285" stroke="#f8fafc" stroke-width="10" stroke-linecap="round"/>
+    <!-- Femur (Thigh parallel to floor) -->
+    <line x1="40" y1="285" x2="140" y2="285" stroke="#10b981" stroke-width="10" stroke-linecap="round"/>
+    <!-- Shin (slight forward knee travel) -->
+    <line x1="140" y1="285" x2="120" y2="380" stroke="#f8fafc" stroke-width="9" stroke-linecap="round"/>
+    <!-- Foot (Flat on ground) -->
+    <line x1="100" y1="380" x2="145" y2="380" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Barbell Track Line -->
+    <line x1="80" y1="130" x2="80" y2="360" stroke="#00f2fe" stroke-width="1" stroke-dasharray="3,3"/>
+    <text x="85" y="150" fill="#00f2fe" font-family="'Plus Jakarta Sans', sans-serif" font-size="10">Midfoot Bar Path</text>
+
+    <!-- Cue Label -->
+    <rect x="25" y="65" width="160" height="26" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="1"/>
+    <text x="105" y="82" fill="#10b981" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="600" text-anchor="middle">2. Hip Crease at Depth</text>
+  </g>
+
+  <!-- Key Coaching Cues Footer -->
+  <g transform="translate(60, 395)">
+    <circle cx="10" cy="15" r="4" fill="#10b981"/>
+    <text x="25" y="19" fill="#cbd5e1" font-family="'Plus Jakarta Sans', sans-serif" font-size="12">Feet shoulder-width, toes out 15–30°</text>
+
+    <circle cx="280" cy="15" r="4" fill="#10b981"/>
+    <text x="295" y="19" fill="#cbd5e1" font-family="'Plus Jakarta Sans', sans-serif" font-size="12">Knees track outward over toes</text>
+
+    <circle cx="530" cy="15" r="4" fill="#00f2fe"/>
+    <text x="545" y="19" fill="#cbd5e1" font-family="'Plus Jakarta Sans', sans-serif" font-size="12">Maintain neutral spine &amp; heel contact</text>
+  </g>
+</svg>

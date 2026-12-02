@@ -14,6 +14,7 @@ Docs: http://localhost:5000/docs
 
 import time
 from enum import Enum
+from typing import Optional
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException
@@ -49,6 +50,7 @@ class MemberFeatures(BaseModel):
     activity_level: str = Field(..., description=f"One of {ACTIVITY_LEVELS}")
     fitness_goal: str = Field(..., description=f"One of {FITNESS_GOALS}")
     algorithm: Algorithm = Algorithm.RULE_BASED
+    dietary_preference: Optional[str] = "NON_VEGETARIAN"
 
 
 class RecommendationResponse(BaseModel):
@@ -111,11 +113,21 @@ def recommend_workout(features: MemberFeatures):
 
     elapsed_ms = (time.perf_counter() - start) * 1000
 
+    plan = get_workout_exercises(
+        label=label,
+        algorithm=features.algorithm.value,
+        fitness_goal=features.fitness_goal.upper(),
+        activity_level=features.activity_level.upper(),
+        age=features.age,
+        bmi=bmi,
+        gender=features.gender.upper()
+    )
+
     return RecommendationResponse(
         algorithm=features.algorithm.value,
         label=label,
         execution_time_ms=round(elapsed_ms, 3),
-        plan=get_workout_exercises(label),
+        plan=plan,
     )
 
 
@@ -135,9 +147,23 @@ def recommend_diet(features: MemberFeatures):
 
     elapsed_ms = (time.perf_counter() - start) * 1000
 
+    pref = features.dietary_preference if features.dietary_preference else "NON_VEGETARIAN"
+
+    plan = get_diet_meals(
+        label=label,
+        algorithm=features.algorithm.value,
+        fitness_goal=features.fitness_goal.upper(),
+        activity_level=features.activity_level.upper(),
+        weight_kg=features.weight_kg,
+        height_cm=features.height_cm,
+        age=features.age,
+        gender=features.gender.upper(),
+        dietary_preference=pref
+    )
+
     return RecommendationResponse(
         algorithm=features.algorithm.value,
         label=label,
         execution_time_ms=round(elapsed_ms, 3),
-        plan=get_diet_meals(label),
+        plan=plan,
     )

@@ -36,7 +36,7 @@ app:
     # In any shared/deployed environment, set the JWT_SECRET env var instead and never
     # commit the real value. Generate one with:
     #   python3 -c "import secrets,base64; print(base64.b64encode(secrets.token_bytes(64)).decode())"
-    secret: ${JWT_SECRET:cQhQXOXZe2BJwkRqhIAsu2fvE47yrohV9OyPckl/xobfrvgkjfuBzpg3VBow+61uj1Vkd9oN1CeOmqG8ouE3Mg==}
+    secret: ${JWT_SECRET:dGVzdC1zZWNyZXQta2V5LWZvci1neW0tYWktc3lzdGVtLWF3YWtlbi0yMDI2}
     access-token-expiration-ms: ${JWT_ACCESS_TOKEN_EXPIRATION:3600000}
     refresh-token-expiration-ms: ${JWT_REFRESH_TOKEN_EXPIRATION:604800000}
   frontend:
@@ -50,9 +50,12 @@ app:
     from: ${MAIL_FROM:no-reply@gymai.com}
     # When false (default for local dev), registration succeeds immediately without
     # sending any email and without needing real SMTP credentials.
-    verification-enabled: ${MAIL_VERIFICATION_ENABLED:false}
+    verification-enabled: false
   ai-service:
     base-url: ${AI_SERVICE_BASE_URL:http://localhost:5000}
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-1.5-flash}
 
 springdoc:
   swagger-ui:

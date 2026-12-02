@@ -22,6 +22,10 @@ public class RegisterRequest {
     @Size(min = 8, message = "Password must be at least 8 characters")
     private String password;
 
+    @jakarta.validation.constraints.Pattern(
+        regexp = "^$|^[0-9]{10}$",
+        message = "Phone number must contain exactly 10 digits"
+    )
     private String phone;
 
     @NotNull(message = "Role is required")

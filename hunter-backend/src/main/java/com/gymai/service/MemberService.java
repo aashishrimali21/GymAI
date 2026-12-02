@@ -63,11 +63,31 @@ public class MemberService {
         profile.setFitnessGoal(FitnessGoal.valueOf(request.getFitnessGoal().toUpperCase()));
         profile.setMedicalConditions(request.getMedicalConditions());
 
+        if (request.getDietaryPreference() != null && !request.getDietaryPreference().isBlank()) {
+            profile.setDietaryPreference(DietaryPreference.valueOf(request.getDietaryPreference().toUpperCase()));
+        }
+        if (request.getAiAssistantName() != null && !request.getAiAssistantName().isBlank()) {
+            profile.setAiAssistantName(request.getAiAssistantName().trim());
+        }
+
         memberProfileRepository.save(profile);
 
         return ApiResponse.builder()
                 .success(true)
                 .message("Profile saved successfully")
+                .build();
+    }
+
+    @Transactional
+    public ApiResponse updateAiAssistantName(String name) {
+        User member = getMember(currentMemberId());
+        MemberProfile profile = memberProfileRepository.findByUser_UserId(member.getUserId())
+                .orElse(MemberProfile.builder().user(member).build());
+        profile.setAiAssistantName(name != null && !name.isBlank() ? name.trim() : "Gym Buddy");
+        memberProfileRepository.save(profile);
+        return ApiResponse.builder()
+                .success(true)
+                .message("AI Assistant name updated successfully")
                 .build();
     }
 
@@ -85,6 +105,9 @@ public class MemberService {
                 .activityLevel(profile.getActivityLevel() != null ? profile.getActivityLevel().name() : null)
                 .fitnessGoal(profile.getFitnessGoal() != null ? profile.getFitnessGoal().name() : null)
                 .medicalConditions(profile.getMedicalConditions())
+                .dietaryPreference(profile.getDietaryPreference() != null ? profile.getDietaryPreference().name() : DietaryPreference.NON_VEGETARIAN.name())
+                .aiAssistantName(profile.getAiAssistantName() != null ? profile.getAiAssistantName() : "Gym Buddy")
+                .assignedAiModel(profile.getAssignedAiModel() != null ? profile.getAssignedAiModel().name() : RecommendationAlgorithm.RULE_BASED.name())
                 .assignedTrainerName(profile.getAssignedTrainer() != null
                         ? profile.getAssignedTrainer().getFullName() : null)
                 .build();

@@ -10,7 +10,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -29,6 +31,8 @@ public class TrainerService {
     private final DietPlanRepository dietPlanRepository;
     private final ProgressLogRepository progressLogRepository;
     private final AttendanceRepository attendanceRepository;
+    private final WorkoutChallengeRepository workoutChallengeRepository;
+    private final WorkoutChallengeService workoutChallengeService;
 
     /**
      * Resolves the currently authenticated trainer's user id from the
@@ -61,23 +65,220 @@ public class TrainerService {
                 .build();
     }
 
-    // ---------- Assigned Members ----------
+    // ---------- Dashboard Stats & Assigned Members ----------
+
+    public TrainerDashboardStatsResponse getTrainerStats() {
+        Long trainerId = currentTrainerId();
+        List<MemberProfile> assigned = memberProfileRepository.findByAssignedTrainer_UserId(trainerId);
+        long totalAssigned = assigned.size();
+        LocalDate today = LocalDate.now();
+
+        long presentToday = 0;
+        long showingProgress = 0;
+        long needingAttention = 0;
+
+        for (MemberProfile mp : assigned) {
+            Long memberId = mp.getUser().getUserId();
+            // Today's attendance
+            Optional<Attendance> todayAtt = attendanceRepository.findByMember_UserIdAndSessionDate(memberId, today);
+            boolean isPresent = todayAtt.isPresent() && !"ABSENT".equalsIgnoreCase(todayAtt.get().getStatus()) && todayAtt.get().getCheckIn() != null;
+            if (isPresent) {
+                presentToday++;
+            }
+
+            // Progress logs
+            List<ProgressLog> logs = progressLogRepository.findByMember_UserIdOrderByLogDateAsc(memberId);
+            if (logs.size() >= 2) {
+                ProgressLog first = logs.get(0);
+                ProgressLog last = logs.get(logs.size() - 1);
+                FitnessGoal goal = mp.getFitnessGoal();
+                if (goal == FitnessGoal.WEIGHT_LOSS) {
+                    if (last.getWeightKg() != null && first.getWeightKg() != null && last.getWeightKg().compareTo(first.getWeightKg()) <= 0) {
+                        showingProgress++;
+                    }
+                } else if (goal == FitnessGoal.MUSCLE_GAIN || goal == FitnessGoal.WEIGHT_GAIN) {
+                    if (last.getWeightKg() != null && first.getWeightKg() != null && last.getWeightKg().compareTo(first.getWeightKg()) >= 0) {
+                        showingProgress++;
+                    }
+                } else {
+                    showingProgress++;
+                }
+            } else if (logs.size() == 1) {
+                showingProgress++;
+            }
+
+            // Needing attention check
+            LocalDate sevenDaysAgo = today.minusDays(7);
+            List<Attendance> recentAtt = attendanceRepository.findByMember_UserIdAndSessionDateBetweenOrderBySessionDateDesc(memberId, sevenDaysAgo, today);
+            boolean hasRecentAttendance = recentAtt.stream().anyMatch(a -> !"ABSENT".equalsIgnoreCase(a.getStatus()) && a.getCheckIn() != null);
+
+            LocalDate fourteenDaysAgo = today.minusDays(14);
+            boolean hasRecentProgress = logs.stream().anyMatch(l -> l.getLogDate() != null && !l.getLogDate().isBefore(fourteenDaysAgo));
+
+            if ((!hasRecentAttendance && totalAssigned > 0) || (!hasRecentProgress && logs.isEmpty())) {
+                needingAttention++;
+            }
+        }
+
+        long absentToday = Math.max(0, totalAssigned - presentToday);
+
+        return TrainerDashboardStatsResponse.builder()
+                .totalAssignedMembers(totalAssigned)
+                .presentToday(presentToday)
+                .absentToday(absentToday)
+                .membersShowingProgress(showingProgress)
+                .membersNeedingAttention(needingAttention)
+                .build();
+    }
 
     public List<MemberSummaryResponse> getAssignedMembers() {
         Long trainerId = currentTrainerId();
+        LocalDate today = LocalDate.now();
 
         return memberProfileRepository.findByAssignedTrainer_UserId(trainerId).stream()
-                .map(mp -> MemberSummaryResponse.builder()
-                        .userId(mp.getUser().getUserId())
-                        .fullName(mp.getUser().getFullName())
-                        .email(mp.getUser().getEmail())
-                        .phone(mp.getUser().getPhone())
-                        .isActive(mp.getUser().getIsActive())
-                        .isEmailVerified(mp.getUser().getIsEmailVerified())
-                        .fitnessGoal(mp.getFitnessGoal() != null ? mp.getFitnessGoal().name() : null)
-                        .assignedTrainerName(mp.getAssignedTrainer().getFullName())
-                        .build())
+                .map(mp -> {
+                    Optional<Attendance> todayAtt = attendanceRepository.findByMember_UserIdAndSessionDate(mp.getUser().getUserId(), today);
+                    boolean isPresentToday = todayAtt.isPresent() && !"ABSENT".equalsIgnoreCase(todayAtt.get().getStatus()) && todayAtt.get().getCheckIn() != null;
+                    return MemberSummaryResponse.builder()
+                            .userId(mp.getUser().getUserId())
+                            .fullName(mp.getUser().getFullName())
+                            .email(mp.getUser().getEmail())
+                            .phone(mp.getUser().getPhone())
+                            .isActive(mp.getUser().getIsActive())
+                            .isEmailVerified(mp.getUser().getIsEmailVerified())
+                            .fitnessGoal(mp.getFitnessGoal() != null ? mp.getFitnessGoal().name() : null)
+                            .assignedTrainerName(mp.getAssignedTrainer().getFullName())
+                            .assignedAiModel(mp.getAssignedAiModel() != null ? mp.getAssignedAiModel().name() : RecommendationAlgorithm.RULE_BASED.name())
+                            .dietaryPreference(mp.getDietaryPreference() != null ? mp.getDietaryPreference().name() : DietaryPreference.NON_VEGETARIAN.name())
+                            .trainerNotes(mp.getTrainerNotes())
+                            .isPresentToday(isPresentToday)
+                            .build();
+                })
                 .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public ApiResponse assignAiModelToMember(Long memberId, RecommendationAlgorithm algorithm) {
+        Long trainerId = currentTrainerId();
+        User member = getAssignedMemberOrThrow(trainerId, memberId);
+        MemberProfile profile = memberProfileRepository.findByUser_UserId(member.getUserId())
+                .orElse(MemberProfile.builder().user(member).build());
+
+        profile.setAssignedAiModel(algorithm);
+        memberProfileRepository.save(profile);
+
+        return ApiResponse.builder()
+                .success(true)
+                .message("AI Model '" + algorithm.name() + "' assigned to member '" + member.getFullName() + "' successfully")
+                .build();
+    }
+
+    // ---------- Today's Member Activity & Trainer Notes ----------
+
+    public MemberTodayActivityResponse getMemberTodayActivity(Long memberId) {
+        Long trainerId = currentTrainerId();
+        User member = getAssignedMemberOrThrow(trainerId, memberId);
+        MemberProfile profile = memberProfileRepository.findByUser_UserId(member.getUserId()).orElse(null);
+        LocalDate today = LocalDate.now();
+
+        // Attendance Today
+        Attendance todayAtt = attendanceRepository.findByMember_UserIdAndSessionDate(member.getUserId(), today).orElse(null);
+        AttendanceResponse attResp = (todayAtt != null) ? toAttendanceResponse(todayAtt) : null;
+
+        // Attendance metrics: Percentage & Streak
+        List<Attendance> allAtt = attendanceRepository.findByMember_UserIdOrderBySessionDateDesc(member.getUserId());
+        long totalSessions = allAtt.size();
+        long presentSessions = allAtt.stream().filter(a -> !"ABSENT".equalsIgnoreCase(a.getStatus()) && a.getCheckIn() != null).count();
+        double attPercentage = totalSessions > 0 ? Math.round(((double) presentSessions / totalSessions) * 1000.0) / 10.0 : 0.0;
+
+        int streak = 0;
+        LocalDate checkDate = today;
+        Optional<Attendance> attOnCheck = attendanceRepository.findByMember_UserIdAndSessionDate(member.getUserId(), checkDate);
+        if (attOnCheck.isEmpty() || "ABSENT".equalsIgnoreCase(attOnCheck.get().getStatus()) || attOnCheck.get().getCheckIn() == null) {
+            checkDate = today.minusDays(1);
+        }
+        while (true) {
+            Optional<Attendance> a = attendanceRepository.findByMember_UserIdAndSessionDate(member.getUserId(), checkDate);
+            if (a.isPresent() && !"ABSENT".equalsIgnoreCase(a.get().getStatus()) && a.get().getCheckIn() != null) {
+                streak++;
+                checkDate = checkDate.minusDays(1);
+            } else {
+                break;
+            }
+        }
+
+        // Progress Log Today
+        List<ProgressLog> logs = progressLogRepository.findByMember_UserIdOrderByLogDateAsc(member.getUserId());
+        ProgressLog todayLog = logs.stream().filter(l -> today.equals(l.getLogDate())).findFirst().orElse(null);
+        ProgressLogResponse todayLogResp = (todayLog != null) ? toProgressLogResponse(todayLog) : null;
+
+        // Scheduled Workout Today
+        WorkoutPlan activePlan = workoutPlanRepository.findTopByMember_UserIdAndIsActiveTrueOrderByCreatedAtDesc(member.getUserId()).orElse(null);
+        String activeGoal = (activePlan != null) ? activePlan.getGoal() : null;
+        List<WorkoutExerciseRequest> todayExercises = new java.util.ArrayList<>();
+        if (activePlan != null && activePlan.getExercises() != null) {
+            String dayAbbr = today.getDayOfWeek().name().substring(0, 3);
+            DayOfWeekEnum currentDayEnum = DayOfWeekEnum.valueOf(dayAbbr);
+            todayExercises = activePlan.getExercises().stream()
+                    .filter(e -> e.getDayOfWeek() == currentDayEnum)
+                    .map(e -> {
+                        WorkoutExerciseRequest dto = new WorkoutExerciseRequest();
+                        dto.setDayOfWeek(e.getDayOfWeek().name());
+                        dto.setExerciseName(e.getExerciseName());
+                        dto.setSets(e.getSets());
+                        dto.setReps(e.getReps());
+                        dto.setDurationMinutes(e.getDurationMinutes());
+                        dto.setNotes(e.getNotes());
+                        return dto;
+                    })
+                    .collect(Collectors.toList());
+        }
+
+        // Today's Challenge
+        WorkoutChallenge challenge = workoutChallengeRepository.findByUser_UserIdAndChallengeDate(member.getUserId(), today).orElse(null);
+        WorkoutChallengeResponse challengeResp = (challenge != null) ? toChallengeResponse(challenge) : null;
+        long completedChallenges = workoutChallengeRepository.countByUser_UserIdAndStatus(member.getUserId(), ChallengeStatus.COMPLETED);
+
+        String notes = (profile != null) ? profile.getTrainerNotes() : null;
+
+        return MemberTodayActivityResponse.builder()
+                .memberId(member.getUserId())
+                .memberName(member.getFullName())
+                .sessionDate(today)
+                .attendance(attResp)
+                .todayProgressLog(todayLogResp)
+                .activeWorkoutPlanGoal(activeGoal)
+                .assignedWorkoutToday(todayExercises)
+                .todayChallenge(challengeResp)
+                .totalChallengesCompleted(completedChallenges)
+                .attendancePercentage(attPercentage)
+                .attendanceStreak(streak)
+                .trainerNotes(notes)
+                .build();
+    }
+
+    @Transactional
+    public ApiResponse updateTrainerNotes(Long memberId, String notes) {
+        Long trainerId = currentTrainerId();
+        User member = getAssignedMemberOrThrow(trainerId, memberId);
+        MemberProfile profile = memberProfileRepository.findByUser_UserId(member.getUserId())
+                .orElse(MemberProfile.builder().user(member).build());
+
+        profile.setTrainerNotes(notes);
+        memberProfileRepository.save(profile);
+
+        return ApiResponse.builder()
+                .success(true)
+                .message("Trainer notes saved successfully for " + member.getFullName())
+                .build();
+    }
+
+    public String getTrainerNotes(Long memberId) {
+        Long trainerId = currentTrainerId();
+        User member = getAssignedMemberOrThrow(trainerId, memberId);
+        return memberProfileRepository.findByUser_UserId(member.getUserId())
+                .map(MemberProfile::getTrainerNotes)
+                .orElse("");
     }
 
     // ---------- Workout Plans ----------
@@ -114,6 +315,9 @@ public class TrainerService {
     }
 
     public List<WorkoutPlanResponse> getWorkoutPlansForMember(Long memberId) {
+        Long trainerId = currentTrainerId();
+        getAssignedMemberOrThrow(trainerId, memberId);
+
         return workoutPlanRepository.findByMember_UserIdOrderByCreatedAtDesc(memberId).stream()
                 .map(this::toWorkoutPlanResponse)
                 .collect(Collectors.toList());
@@ -155,6 +359,9 @@ public class TrainerService {
     }
 
     public List<DietPlanResponse> getDietPlansForMember(Long memberId) {
+        Long trainerId = currentTrainerId();
+        getAssignedMemberOrThrow(trainerId, memberId);
+
         return dietPlanRepository.findByMember_UserIdOrderByCreatedAtDesc(memberId).stream()
                 .map(this::toDietPlanResponse)
                 .collect(Collectors.toList());
@@ -164,18 +371,10 @@ public class TrainerService {
 
     public List<ProgressLogResponse> getMemberProgress(Long memberId) {
         Long trainerId = currentTrainerId();
-        getAssignedMemberOrThrow(trainerId, memberId); // ensures trainer owns this member
+        getAssignedMemberOrThrow(trainerId, memberId);
 
         return progressLogRepository.findByMember_UserIdOrderByLogDateAsc(memberId).stream()
-                .map(p -> ProgressLogResponse.builder()
-                        .progressId(p.getProgressId())
-                        .logDate(p.getLogDate())
-                        .weightKg(p.getWeightKg())
-                        .bodyFatPercent(p.getBodyFatPercent())
-                        .bmi(p.getBmi())
-                        .photoUrl(p.getPhotoUrl())
-                        .notes(p.getNotes())
-                        .build())
+                .map(this::toProgressLogResponse)
                 .collect(Collectors.toList());
     }
 
@@ -194,32 +393,35 @@ public class TrainerService {
                         .sessionDate(request.getSessionDate())
                         .build());
 
-        if (request.getCheckIn() != null) attendance.setCheckIn(request.getCheckIn());
-        if (request.getCheckOut() != null) attendance.setCheckOut(request.getCheckOut());
+        String status = request.getStatus();
+        if ("ABSENT".equalsIgnoreCase(status)) {
+            attendance.setStatus("ABSENT");
+            attendance.setCheckIn(null);
+            attendance.setCheckOut(null);
+        } else {
+            attendance.setStatus("PRESENT");
+            if (request.getCheckIn() != null) {
+                attendance.setCheckIn(request.getCheckIn());
+            } else if (attendance.getCheckIn() == null) {
+                attendance.setCheckIn(java.time.LocalTime.of(8, 0));
+            }
+            if (request.getCheckOut() != null) {
+                attendance.setCheckOut(request.getCheckOut());
+            }
+        }
         attendance.setTrainer(trainer);
 
         attendanceRepository.save(attendance);
 
-        return AttendanceResponse.builder()
-                .attendanceId(attendance.getAttendanceId())
-                .memberId(member.getUserId())
-                .memberName(member.getFullName())
-                .sessionDate(attendance.getSessionDate())
-                .checkIn(attendance.getCheckIn())
-                .checkOut(attendance.getCheckOut())
-                .build();
+        return toAttendanceResponse(attendance);
     }
 
     public List<AttendanceResponse> getMemberAttendance(Long memberId) {
+        Long trainerId = currentTrainerId();
+        getAssignedMemberOrThrow(trainerId, memberId);
+
         return attendanceRepository.findByMember_UserIdOrderBySessionDateDesc(memberId).stream()
-                .map(a -> AttendanceResponse.builder()
-                        .attendanceId(a.getAttendanceId())
-                        .memberId(a.getMember().getUserId())
-                        .memberName(a.getMember().getFullName())
-                        .sessionDate(a.getSessionDate())
-                        .checkIn(a.getCheckIn())
-                        .checkOut(a.getCheckOut())
-                        .build())
+                .map(this::toAttendanceResponse)
                 .collect(Collectors.toList());
     }
 
@@ -248,6 +450,51 @@ public class TrainerService {
             throw new ResourceNotFoundException("This member is not assigned to you");
         }
         return profile.getUser();
+    }
+
+    private ProgressLogResponse toProgressLogResponse(ProgressLog p) {
+        return ProgressLogResponse.builder()
+                .progressId(p.getProgressId())
+                .logDate(p.getLogDate())
+                .weightKg(p.getWeightKg())
+                .bodyFatPercent(p.getBodyFatPercent())
+                .bmi(p.getBmi())
+                .photoUrl(p.getPhotoUrl())
+                .notes(p.getNotes())
+                .build();
+    }
+
+    private AttendanceResponse toAttendanceResponse(Attendance a) {
+        boolean isPresent = !"ABSENT".equalsIgnoreCase(a.getStatus()) && a.getCheckIn() != null;
+        return AttendanceResponse.builder()
+                .attendanceId(a.getAttendanceId())
+                .memberId(a.getMember().getUserId())
+                .memberName(a.getMember().getFullName())
+                .sessionDate(a.getSessionDate())
+                .checkIn(a.getCheckIn())
+                .checkOut(a.getCheckOut())
+                .status(a.getStatus() != null ? a.getStatus() : (isPresent ? "PRESENT" : "ABSENT"))
+                .isPresent(isPresent)
+                .build();
+    }
+
+    private WorkoutChallengeResponse toChallengeResponse(WorkoutChallenge c) {
+        return WorkoutChallengeResponse.builder()
+                .id(c.getId())
+                .challengeDate(c.getChallengeDate())
+                .title(c.getTitle())
+                .exerciseName(c.getExerciseName())
+                .category(c.getCategory())
+                .difficulty(c.getDifficulty())
+                .targetValue(c.getTargetValue())
+                .unit(c.getUnit())
+                .currentProgress(c.getCurrentProgress())
+                .status(c.getStatus())
+                .xpReward(c.getXpReward())
+                .safetyTip(c.getSafetyTip())
+                .acceptedAt(c.getAcceptedAt())
+                .completedAt(c.getCompletedAt())
+                .build();
     }
 
     private WorkoutPlanResponse toWorkoutPlanResponse(WorkoutPlan plan) {
@@ -302,5 +549,10 @@ public class TrainerService {
                 .createdAt(plan.getCreatedAt())
                 .meals(mealDtos)
                 .build();
+    }
+
+    public List<WorkoutChallengeResponse> getAssignedMembersChallengeResults() {
+        Long trainerId = currentTrainerId();
+        return workoutChallengeService.getTrainerAssignedChallengeResults(trainerId);
     }
 }
